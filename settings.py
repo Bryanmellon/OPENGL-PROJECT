@@ -1,0 +1,9 @@
+# Screen dimensions
+WIDTH = 1600
+HEIGHT = 900
+
+# Transformation speeds
+TRANSLATION_SPEED = 2.0
+ROTATION_SPEED = 50.0
+SCALE_SPEED = 0.5
+SHEAR_SPEED = 1.0

@@ -1,569 +1,169 @@
-﻿# Import necessary libraries
-import pygame
+﻿import pygame
 from pygame.locals import *
 from OpenGL.GL import *
-from OpenGL.GLU import *
-import math
-
-
-# ============================================================
-# 3D TRANSFORMATION PROJECT
-# This project demonstrates various 3D transformations on a cube.
-# You can perform the following transformations:
-# - Translation: Move the cube in 3D space.
-# - Rotation: Rotate the cube around its axes.
-# - Scaling: Change the size of the cube.
-# - Reflection: Flip the cube across its axes.
-# - Shearing: Skew the cube.
-# - Combined Transformations: Apply multiple transformations at once.
-# ============================================================
-
-
-# Set the dimensions of the display window
-WIDTH = 1000
-HEIGHT = 700
-
-
-# ------------------------------------------------------------
-# Transformation variables
-# These variables store the current state of the transformations.
-# ------------------------------------------------------------
-
-# Translation values for X, Y, and Z axes
-translation = [0.0, 0.0, -6.0]
-
-# Rotation values for X, Y, and Z axes
-rotation = [0.0, 0.0, 0.0]
-
-# Scaling values for X, Y, and Z axes
-scale = [1.0, 1.0, 1.0]
-
-# Reflection factors for X, Y, and Z axes (1.0 for normal, -1.0 for reflected)
-reflection = [1.0, 1.0, 1.0]
-
-# Shearing factors for different axis combinations
-shear_xy = 0.0
-shear_xz = 0.0
-shear_yx = 0.0
-shear_yz = 0.0
-shear_zx = 0.0
-shear_zy = 0.0
-
-
-# ------------------------------------------------------------
-# Cube vertices
-# The 8 vertices of the cube are defined here.
-# Each vertex is a tuple of (x, y, z) coordinates.
-# ------------------------------------------------------------
-
-vertices = (
-    (-1, -1, -1),
-    ( 1, -1, -1),
-    ( 1,  1, -1),
-    (-1,  1, -1),
-
-    (-1, -1,  1),
-    ( 1, -1,  1),
-    ( 1,  1,  1),
-    (-1,  1,  1),
-)
-
-
-# ------------------------------------------------------------
-# Cube faces
-# The 6 faces of the cube are defined here.
-# Each face is a tuple of 4 vertex indices.
-# ------------------------------------------------------------
-
-faces = (
-    (0, 1, 2, 3),  # Back face
-    (4, 5, 6, 7),  # Front face
-    (0, 4, 7, 3),  # Left face
-    (1, 5, 6, 2),  # Right face
-    (3, 2, 6, 7),  # Top face
-    (0, 1, 5, 4),  # Bottom face
-)
-
-
-# ------------------------------------------------------------
-# Different face colors
-# Each face of the cube will have a different color.
-# ------------------------------------------------------------
-
-colors = (
-    (1.0, 0.0, 0.0),  # Red
-    (0.0, 1.0, 0.0),  # Green
-    (0.0, 0.0, 1.0),  # Blue
-    (1.0, 1.0, 0.0),  # Yellow
-    (1.0, 0.0, 1.0),  # Magenta
-    (0.0, 1.0, 1.0),  # Cyan
-)
-
-
-# ------------------------------------------------------------
-# Draw cube
-# This function draws the cube using the defined vertices and faces.
-# ------------------------------------------------------------
-
-def draw_cube():
-
-    # Start drawing quads (four-sided polygons)
-    glBegin(GL_QUADS)
-
-    # Iterate through each face of the cube
-    for i, face in enumerate(faces):
-
-        # Set the color for the current face
-        glColor3fv(colors[i])
-
-        # Draw the vertices of the face
-        for vertex in face:
-            glVertex3fv(vertices[vertex])
-
-    # End drawing
-    glEnd()
-
-
-# ------------------------------------------------------------
-# Draw coordinate axes
-# This function draws the X, Y, and Z axes for reference.
-# ------------------------------------------------------------
-
-def draw_axes():
-
-    # Set the line width for the axes
-    glLineWidth(3)
-
-    # Start drawing lines
-    glBegin(GL_LINES)
-
-    # X axis in Red
-    glColor3f(1, 0, 0)
-    glVertex3f(-5, 0, 0)
-    glVertex3f(5, 0, 0)
-
-    # Y axis in Green
-    glColor3f(0, 1, 0)
-    glVertex3f(0, -5, 0)
-    glVertex3f(0, 5, 0)
-
-    # Z axis in Blue
-    glColor3f(0, 0, 1)
-    glVertex3f(0, 0, -5)
-    glVertex3f(0, 0, 5)
-
-    # End drawing
-    glEnd()
-
-
-# ------------------------------------------------------------
-# Apply shear transformation
-# This function applies a shear transformation to the cube.
-# ------------------------------------------------------------
-
-def apply_shear():
-
-    # Create a shear matrix
-    matrix = [
-        1.0,       shear_yx, shear_zx, 0.0,
-        shear_xy,  1.0,      shear_zy, 0.0,
-        shear_xz,  shear_yz, 1.0,      0.0,
-        0.0,       0.0,      0.0,      1.0
-    ]
-
-    # Multiply the current matrix by the shear matrix
-    glMultMatrixf(matrix)
-
-
-# ------------------------------------------------------------
-# Apply all transformations
-# This function applies all the transformations in a specific order.
-# ------------------------------------------------------------
-
-def apply_transformations():
-
-    # 1. Apply translation
-    glTranslatef(
-        translation[0],
-        translation[1],
-        translation[2]
-    )
-
-    # 2. Apply rotation around the X axis
-    glRotatef(rotation[0], 1, 0, 0)
-
-    # 3. Apply rotation around the Y axis
-    glRotatef(rotation[1], 0, 1, 0)
-
-    # 4. Apply rotation around the Z axis
-    glRotatef(rotation[2], 0, 0, 1)
-
-    # 5. Apply scaling and reflection
-    glScalef(
-        scale[0] * reflection[0],
-        scale[1] * reflection[1],
-        scale[2] * reflection[2]
-    )
-
-    # 6. Apply shearing
-    apply_shear()
-
-
-# ------------------------------------------------------------
-# Reset everything
-# This function resets all transformations to their initial values.
-# ------------------------------------------------------------
-
-def reset_transformations():
-
-    # Reset translation
-    translation[:] = [0.0, 0.0, -6.0]
-
-    # Reset rotation
-    rotation[:] = [0.0, 0.0, 0.0]
-
-    # Reset scale
-    scale[:] = [1.0, 1.0, 1.0]
-
-    # Reset reflection
-    reflection[:] = [1.0, 1.0, 1.0]
-
-    # Declare shear variables as global to modify them
-    global shear_xy
-    global shear_xz
-    global shear_yx
-    global shear_yz
-    global shear_zx
-    global shear_zy
-
-    # Reset shear values
-    shear_xy = 0.0
-    shear_xz = 0.0
-    shear_yx = 0.0
-    shear_yz = 0.0
-    shear_zx = 0.0
-    shear_zy = 0.0
-
-
-# ------------------------------------------------------------
-# Display instructions in terminal
-# This function prints the controls to the console.
-# ------------------------------------------------------------
-
-def print_controls():
-
-    print()
-    print("=" * 65)
-    print("             3D OPENGL TRANSFORMATION PROJECT")
-    print("=" * 65)
-
-    print()
-    print("TRANSLATION")
-    print("  W / S       Move Up / Down")
-    print("  A / D       Move Left / Right")
-    print("  Q / E       Move Forward / Backward")
-
-    print()
-    print("ROTATION")
-    print("  Arrow Up    Rotate X positive")
-    print("  Arrow Down  Rotate X negative")
-    print("  Arrow Left  Rotate Y negative")
-    print("  Arrow Right Rotate Y positive")
-    print("  Z / X       Rotate Z")
-
-    print()
-    print("SCALING")
-    print("  +           Increase size")
-    print("  -           Decrease size")
-
-    print()
-    print("REFLECTION")
-    print("  1           Reflect X")
-    print("  2           Reflect Y")
-    print("  3           Reflect Z")
-
-    print()
-    print("SHEARING")
-    print("  I / K       Shear X-Y")
-    print("  J / L       Shear Y-X")
-    print("  U / O       Shear X-Z")
-
-    print()
-    print("OTHER")
-    print("  R           Reset transformations")
-    print("  ESC         Exit")
-
-    print()
-    print("=" * 65)
-    print()
-
-
-# ------------------------------------------------------------
-# Main program
-# This is where the main logic of the program resides.
-# ------------------------------------------------------------
+import settings
+import transformations as tf
+from renderer import draw_scene, init_renderer
+from objects import init_objects
+from camera import Camera
+from ui import draw_ui
 
 def main():
-
-    # Declare shear variables as global to modify them
-    global shear_xy
-    global shear_xz
-    global shear_yx
-
-    # Initialize Pygame
     pygame.init()
+    display = (settings.WIDTH, settings.HEIGHT)
+    pygame.display.set_mode(display, DOUBLEBUF | OPENGL)
+    init_objects()
+    init_renderer()
+    pygame.display.set_caption("3D Transformation Laboratory")
 
-    # Set the window caption
-    pygame.display.set_caption(
-        "3D OpenGL Transformation Project"
-    )
+    clock = pygame.time.Clock()
+    font = pygame.font.Font(None, 24)
+    grid_visible = True
+    wireframe = False
+    show_reference = False
+    animate = False
+    animation_angle = 0
+    combined_mode = False
+    transformation_history = []
+    camera = Camera()
 
-    # Set the display mode
-    pygame.display.set_mode(
-        (WIDTH, HEIGHT),
-        DOUBLEBUF | OPENGL
-    )
+    # Environment settings
+    is_night = False
+    fog_enabled = True
+    clouds_enabled = True
 
-    # --------------------------------------------------------
-    # OpenGL setup
-    # --------------------------------------------------------
-
-    # Enable depth testing for 3D rendering
     glEnable(GL_DEPTH_TEST)
 
-    # Set the depth function
-    glDepthFunc(GL_LESS)
+    mouse_down = False
+    last_mouse_pos = None
 
-    # Set the background color
-    glClearColor(
-        0.05,
-        0.05,
-        0.08,
-        1.0
-    )
-
-    # --------------------------------------------------------
-    # Perspective projection
-    # --------------------------------------------------------
-
-    # Set the matrix mode to projection
-    glMatrixMode(GL_PROJECTION)
-
-    # Load the identity matrix
-    glLoadIdentity()
-
-    # Set up the perspective projection
-    gluPerspective(
-        45,             # Field of view
-        WIDTH / HEIGHT, # Aspect ratio
-        0.1,            # Near clipping plane
-        100.0           # Far clipping plane
-    )
-
-    # Set the matrix mode back to modelview
-    glMatrixMode(GL_MODELVIEW)
-
-    # Print the controls to the console
-    print_controls()
-
-    # Create a clock object to control the frame rate
-    clock = pygame.time.Clock()
-
-    # Main loop flag
-    running = True
-
-    while running:
-
-        # ----------------------------------------------------
-        # Event handling
-        # ----------------------------------------------------
-
+    while True:
+        # --- Event Loop (for single-press events) ---
         for event in pygame.event.get():
-
-            # Quit the program if the window is closed
             if event.type == pygame.QUIT:
-                running = False
+                pygame.quit()
+                quit()
+            
+            # Mouse events for camera control
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:  # Left mouse button
+                    mouse_down = True
+                    last_mouse_pos = pygame.mouse.get_pos()
+                elif event.button == 4:  # Mouse wheel up
+                    camera.zoom(-1)
+                elif event.button == 5:  # Mouse wheel down
+                    camera.zoom(1)
+            
+            if event.type == pygame.MOUSEBUTTONUP:
+                if event.button == 1:
+                    mouse_down = False
+            
+            if event.type == pygame.MOUSEMOTION and mouse_down:
+                x, y = pygame.mouse.get_pos()
+                dx = x - last_mouse_pos[0]
+                dy = y - last_mouse_pos[1]
+                camera.rotate(dx * 0.5)
+                camera.move_height(-dy * 0.1)
+                last_mouse_pos = (x, y)
 
-            # Handle key presses
+            # Keydown events for toggles and single actions
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_c: # Toggle combined mode
+                    combined_mode = not combined_mode
+                    transformation_history.clear()
+                    tf.reset_transformations()
+                elif event.key == pygame.K_r: # Reset
+                    if combined_mode:
+                        transformation_history.clear()
+                    else:
+                        tf.reset_transformations()
+                elif event.key == pygame.K_g: # Toggle grid
+                    grid_visible = not grid_visible
+                elif event.key == pygame.K_f: # Toggle wireframe
+                    wireframe = not wireframe
+                elif event.key == pygame.K_h: # Toggle reference
+                    show_reference = not show_reference
+                elif event.key == pygame.K_SPACE: # Toggle animation
+                    animate = not animate
+                elif event.key == pygame.K_n: # Toggle night
+                    is_night = not is_night
+                elif event.key == pygame.K_1: # Toggle clouds
+                    clouds_enabled = not clouds_enabled
 
-                # Exit the program
-                if event.key == K_ESCAPE:
-                    running = False
+        # --- Continuous-Press Handling (every frame) ---
+        if not animate:
+            keys = pygame.key.get_pressed()
+            # Translation
+            if keys[pygame.K_LEFT]:
+                if combined_mode: transformation_history.append(('translate', [-0.1, 0, 0]))
+                else: tf.translation[0] -= 0.1
+            if keys[pygame.K_RIGHT]:
+                if combined_mode: transformation_history.append(('translate', [0.1, 0, 0]))
+                else: tf.translation[0] += 0.1
+            if keys[pygame.K_UP]:
+                if combined_mode: transformation_history.append(('translate', [0, 0.1, 0]))
+                else: tf.translation[1] += 0.1
+            if keys[pygame.K_DOWN]:
+                if combined_mode: transformation_history.append(('translate', [0, -0.1, 0]))
+                else: tf.translation[1] -= 0.1
+            
+            # Rotation
+            if keys[pygame.K_a]:
+                if combined_mode: transformation_history.append(('rotate', ('y', -1)))
+                else: tf.rotation[1] -= 1
+            if keys[pygame.K_d]:
+                if combined_mode: transformation_history.append(('rotate', ('y', 1)))
+                else: tf.rotation[1] += 1
+            if keys[pygame.K_w]:
+                if combined_mode: transformation_history.append(('rotate', ('x', -1)))
+                else: tf.rotation[0] -= 1
+            if keys[pygame.K_s]:
+                if combined_mode: transformation_history.append(('rotate', ('x', 1)))
+                else: tf.rotation[0] += 1
 
-                # Reset transformations
-                elif event.key == K_r:
-                    reset_transformations()
+            # Reflection (These are better as single-press, but keeping consistent with old code)
+            if keys[pygame.K_7]:
+                if combined_mode: transformation_history.append(('reflect', 0))
+                else: tf.reflection[0] *= -1
+            if keys[pygame.K_8]:
+                if combined_mode: transformation_history.append(('reflect', 1))
+                else: tf.reflection[1] *= -1
+            if keys[pygame.K_9]:
+                if combined_mode: transformation_history.append(('reflect', 2))
+                else: tf.reflection[2] *= -1
 
-                # Reflect along the X axis
-                elif event.key == K_1:
-                    reflection[0] *= -1
+            # Shearing
+            if keys[pygame.K_u]:
+                if combined_mode: transformation_history.append(('shear', ['xy', 0.1]))
+                else: tf.shear_xy += 0.1
+            if keys[pygame.K_j]:
+                if combined_mode: transformation_history.append(('shear', ['xy', -0.1]))
+                else: tf.shear_xy -= 0.1
 
-                # Reflect along the Y axis
-                elif event.key == K_2:
-                    reflection[1] *= -1
+        if animate:
+            animation_angle += 1
+            tf.rotation[1] = animation_angle
 
-                # Reflect along the Z axis
-                elif event.key == K_3:
-                    reflection[2] *= -1
+        # --- Rendering ---
+        if is_night:
+            glClearColor(0.0, 0.0, 0.1, 1.0)
+        else:
+            glClearColor(0.5, 0.7, 1.0, 1.0)
 
-        # ----------------------------------------------------
-        # Continuous keyboard controls
-        # ----------------------------------------------------
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+        
+        # The commented out sky rendering
+        # if not is_night:
+        #     draw_sky_gradient()
+        #     draw_sun()
+        # if clouds_enabled:
+        #     draw_clouds()
 
-        # Get the state of all keyboard buttons
-        keys = pygame.key.get_pressed()
-
-        # Define the speeds for different transformations
-        speed = 0.08
-        rotation_speed = 2.0
-        scale_speed = 0.02
-        shear_speed = 0.02
-
-        # ----------------------------------------------------
-        # Translation controls
-        # ----------------------------------------------------
-
-        if keys[K_w]:
-            translation[1] += speed
-
-        if keys[K_s]:
-            translation[1] -= speed
-
-        if keys[K_a]:
-            translation[0] -= speed
-
-        if keys[K_d]:
-            translation[0] += speed
-
-        if keys[K_q]:
-            translation[2] += speed
-
-        if keys[K_e]:
-            translation[2] -= speed
-
-        # ----------------------------------------------------
-        # Rotation controls for X axis
-        # ----------------------------------------------------
-
-        if keys[K_UP]:
-            rotation[0] += rotation_speed
-
-        if keys[K_DOWN]:
-            rotation[0] -= rotation_speed
-
-        # ----------------------------------------------------
-        # Rotation controls for Y axis
-        # ----------------------------------------------------
-
-        if keys[K_LEFT]:
-            rotation[1] -= rotation_speed
-
-        if keys[K_RIGHT]:
-            rotation[1] += rotation_speed
-
-        # ----------------------------------------------------
-        # Rotation controls for Z axis
-        # ----------------------------------------------------
-
-        if keys[K_z]:
-            rotation[2] += rotation_speed
-
-        if keys[K_x]:
-            rotation[2] -= rotation_speed
-
-        # ----------------------------------------------------
-        # Scaling controls
-        # ----------------------------------------------------
-
-        if keys[K_EQUALS] or keys[K_KP_PLUS]:
-            scale[0] += scale_speed
-            scale[1] += scale_speed
-            scale[2] += scale_speed
-
-        if keys[K_MINUS] or keys[K_KP_MINUS]:
-
-            scale[0] = max(0.1, scale[0] - scale_speed)
-            scale[1] = max(0.1, scale[1] - scale_speed)
-            scale[2] = max(0.1, scale[2] - scale_speed)
-
-        # ----------------------------------------------------
-        # Shearing controls
-        # ----------------------------------------------------
-
-        if keys[K_i]:
-            shear_xy += shear_speed
-
-        if keys[K_k]:
-            shear_xy -= shear_speed
-
-        if keys[K_j]:
-            shear_yx += shear_speed
-
-        if keys[K_l]:
-            shear_yx -= shear_speed
-
-        if keys[K_u]:
-            shear_xz += shear_speed
-
-        if keys[K_o]:
-            shear_xz -= shear_speed
-
-        # ----------------------------------------------------
-        # Clear screen
-        # ----------------------------------------------------
-
-        glClear(
-            GL_COLOR_BUFFER_BIT |
-            GL_DEPTH_BUFFER_BIT
-        )
-
-        # Load the identity matrix
-        glLoadIdentity()
-
-        # ----------------------------------------------------
-        # Draw coordinate system
-        # ----------------------------------------------------
-
-        draw_axes()
-
-        # ----------------------------------------------------
-        # Apply transformations
-        # ----------------------------------------------------
-
-        # Push the current matrix onto the stack
-        glPushMatrix()
-
-        # Apply all the transformations
-        apply_transformations()
-
-        # ----------------------------------------------------
-        # Draw transformed cube
-        # ----------------------------------------------------
-
-        draw_cube()
-
-        # Pop the matrix from the stack to remove the transformations
-        glPopMatrix()
-
-        # ----------------------------------------------------
-        # Update display
-        # ----------------------------------------------------
-
-        # Update the full display surface to the screen
+        draw_scene(camera, grid_visible, wireframe, show_reference, combined_mode, transformation_history, is_night, fog_enabled, clouds_enabled)
+        
+        draw_ui(font, is_night, fog_enabled, clouds_enabled, combined_mode, transformation_history)
         pygame.display.flip()
-
-        # Limit the frame rate to 60 frames per second
-        clock.tick(60)
-
-    # Quit Pygame
-    pygame.quit()
-
-
-# ------------------------------------------------------------
-# Start program
-# This is the entry point of the program.
-# ------------------------------------------------------------
+        pygame.time.wait(10)
 
 if __name__ == "__main__":
     main()
