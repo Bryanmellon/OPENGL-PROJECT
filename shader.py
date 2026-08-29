@@ -1,4 +1,4 @@
-from OpenGL.GL import glCreateProgram, glAttachShader, glLinkProgram, glGetProgramiv, glGetProgramInfoLog, glDeleteProgram, glUseProgram, glGetUniformLocation, glUniformMatrix4fv, glUniform3f, GL_TRUE, GL_FALSE, GL_LINK_STATUS
+from OpenGL.GL import glCreateProgram, glAttachShader, glLinkProgram, glGetProgramiv, glGetProgramInfoLog, glDeleteProgram, glUseProgram, glGetUniformLocation, glUniformMatrix4fv, glUniform3f, glUniform1f, GL_TRUE, GL_FALSE, GL_LINK_STATUS
 from OpenGL.GL import glCreateShader, glShaderSource, glCompileShader, glGetShaderiv, glGetShaderInfoLog, GL_VERTEX_SHADER, GL_FRAGMENT_SHADER, GL_COMPILE_STATUS
 
 class Shader:
@@ -35,6 +35,9 @@ class Shader:
 
     def set_vec3(self, name, vector):
         glUniform3f(glGetUniformLocation(self.program, name), vector[0], vector[1], vector[2])
+
+    def set_float(self, name, value):
+        glUniform1f(glGetUniformLocation(self.program, name), value)
 
     def __del__(self):
         glDeleteProgram(self.program)

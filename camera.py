@@ -8,6 +8,9 @@ class Camera:
         self.radius = 15.0
         self.angle = 0.0
         self.height = 5.0
+        self.eye = np.array([0,0,0], dtype=np.float32)
+        self.target = np.array([0,0,0], dtype=np.float32)
+        self.up = np.array([0,1,0], dtype=np.float32)
 
     def rotate(self, da):
         self.angle += da
@@ -26,15 +29,14 @@ class Camera:
         z = self.center[2] + self.radius * math.cos(math.radians(self.angle))
         y = self.center[1] + self.height
         
-        eye = np.array([x, y, z], dtype=np.float32)
-        target = np.array(self.center, dtype=np.float32)
-        up = np.array([0, 1, 0], dtype=np.float32)
+        self.eye = np.array([x, y, z], dtype=np.float32)
+        self.target = np.array(self.center, dtype=np.float32)
         
         # Create a LookAt matrix using NumPy
-        forward = target - eye
+        forward = self.target - self.eye
         forward /= np.linalg.norm(forward)
         
-        side = np.cross(forward, up)
+        side = np.cross(forward, self.up)
         side /= np.linalg.norm(side)
         
         up_vec = np.cross(side, forward)
@@ -43,9 +45,9 @@ class Camera:
         view_matrix[0, 0:3] = side
         view_matrix[1, 0:3] = up_vec
         view_matrix[2, 0:3] = -forward
-        view_matrix[0, 3] = -np.dot(side, eye)
-        view_matrix[1, 3] = -np.dot(up_vec, eye)
-        view_matrix[2, 3] = np.dot(forward, eye)
+        view_matrix[0, 3] = -np.dot(side, self.eye)
+        view_matrix[1, 3] = -np.dot(up_vec, self.eye)
+        view_matrix[2, 3] = np.dot(forward, self.eye)
         
         return view_matrix
 

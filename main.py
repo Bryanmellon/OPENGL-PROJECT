@@ -5,6 +5,7 @@ import settings
 import transformations as tf
 from renderer import draw_scene, init_renderer
 from objects import init_objects
+
 from camera import Camera
 from ui import draw_ui
 
@@ -12,6 +13,7 @@ def main():
     pygame.init()
     display = (settings.WIDTH, settings.HEIGHT)
     pygame.display.set_mode(display, DOUBLEBUF | OPENGL)
+
     init_objects()
     init_renderer()
     pygame.display.set_caption("3D Transformation Laboratory")
