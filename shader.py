@@ -39,5 +39,5 @@ class Shader:
     def set_float(self, name, value):
         glUniform1f(glGetUniformLocation(self.program, name), value)
 
-    def __del__(self):
+    def delete(self):
         glDeleteProgram(self.program)

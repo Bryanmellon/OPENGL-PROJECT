@@ -2,7 +2,6 @@ from OpenGL.GL import *
 from OpenGL.GLU import *
 from objects import draw_composite_object
 import transformations as tf
-from sky import draw_sky_gradient, draw_sun, draw_clouds
 from shader import Shader
 import numpy as np
 import settings
@@ -48,15 +47,9 @@ def draw_scene(camera, grid_visible, wireframe, show_reference, combined_mode, t
         print("Error: Renderer not initialized. Call init_renderer() first.")
         return
 
-    # Draw sky, sun, and clouds first
-    # if not is_night:
-    #     draw_sky_gradient()
-    #     draw_sun()
-    # if clouds_enabled:
-    #     draw_clouds()
-
-    # Set up model matrix (transformations) - calculate once for both pipelines
-    model = tf.get_model_matrix(transformation_history if combined_mode else None)
+    # Set up view and projection matrices from the camera
+    view = camera.get_view_matrix()
+    projection = camera.get_projection_matrix()
 
     # --- Draw objects with shaders ---
     phong_shader.use()
@@ -65,9 +58,9 @@ def draw_scene(camera, grid_visible, wireframe, show_reference, combined_mode, t
     glActiveTexture(GL_TEXTURE0)
     glBindTexture(GL_TEXTURE_2D, texture_id)
 
-    # Set up view and projection matrices from the camera
-    view = camera.get_view_matrix()
-    projection = camera.get_projection_matrix()
+    # Set up model matrix (transformations) - calculate once for both pipelines
+    model = tf.get_model_matrix(transformation_history if combined_mode else None)
+
     phong_shader.set_mat4("view", view)
     phong_shader.set_mat4("projection", projection)
 
@@ -95,3 +88,11 @@ def draw_scene(camera, grid_visible, wireframe, show_reference, combined_mode, t
     draw_composite_object()
     if wireframe:
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
+
+def cleanup_renderer():
+    """Cleans up shader programs and textures."""
+    global phong_shader, texture_id
+    if phong_shader:
+        phong_shader.delete()
+    if texture_id:
+        glDeleteTextures(1, [texture_id])

@@ -147,20 +147,8 @@ def main():
             tf.rotation[1] = animation_angle
 
         # --- Rendering ---
-        if is_night:
-            glClearColor(0.0, 0.0, 0.1, 1.0)
-        else:
-            glClearColor(0.5, 0.7, 1.0, 1.0)
-
+        glClearColor(0.1, 0.2, 0.3, 1.0)
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
-        
-        # The commented out sky rendering
-        # if not is_night:
-        #     draw_sky_gradient()
-        #     draw_sun()
-        # if clouds_enabled:
-        #     draw_clouds()
-
         draw_scene(camera, grid_visible, wireframe, show_reference, combined_mode, transformation_history, is_night, fog_enabled, clouds_enabled)
         
         draw_ui(font, is_night, fog_enabled, clouds_enabled, combined_mode, transformation_history)
